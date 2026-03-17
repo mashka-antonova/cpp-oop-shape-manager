@@ -7,17 +7,18 @@
 #include "shape_manager.h"
 #include "menu_action.h"
 #include "shape_creator.h"
+#include "shape_type.h"
 
 class Application {
 public:
-    Application(ShapeManager manager, ShapeCreator creator);
+    Application(std::unique_ptr<ShapeManager> manager, std::unique_ptr<ShapeCreator> creator);
     void run();
 
 private:
-    ShapeManager shapeManager;
-    ShapeCreator shapeCreator;
+    std::unique_ptr<ShapeManager> shapeManager;
+    std::unique_ptr<ShapeCreator> shapeCreator;
 
-    std::map<int, std::type_index> menuToShapeType;
+    std::map<ShapeType, std::type_index> menuToShapeType;
     std::map<MenuAction, std::function<void()>> actions;
     void initActions();
     void initTypes();

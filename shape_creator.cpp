@@ -2,7 +2,7 @@
 #include <stdexcept>
 
 ShapeCreator::ShapeCreator(std::map<std::type_index, ShapeFactory*> factories)
-    : factories(std::move(factories)) {}
+    : factories(std::move(factories)) {} //
 
 std::unique_ptr<Shape> ShapeCreator::createShape(std::type_index type) {
     auto it = factories.find(type);

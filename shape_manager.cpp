@@ -38,7 +38,7 @@ double ShapeManager::calculateTotalPerimeter() const {
 }
 
 void ShapeManager::sortByPerimeter() {
-    std::sort(shapes.begin(), shapes.end(), [](const std::unique_ptr<Shape>& left, const std::unique_ptr<Shape>& right) {
+    std::sort(shapes.begin(), shapes.end(), [](const std::unique_ptr<Shape>& left, const std::unique_ptr<Shape>& right) { //
         return left->getPerimeter() < right->getPerimeter();
     });
 }

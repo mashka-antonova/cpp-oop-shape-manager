@@ -13,6 +13,7 @@ SOURCES += \
         console_io.cpp \
         dependency_provider.cpp \
         geometry_utils.cpp \
+        input_handler.cpp \
         main.cpp \
         polygon.cpp \
         polygon_factory.cpp \
@@ -36,6 +37,7 @@ HEADERS += \
     console_io.h \
     dependency_provider.h \
     geometry_utils.h \
+    input_handler.h \
     menu_action.h \
     polygon.h \
     polygon_factory.h \
@@ -45,5 +47,6 @@ HEADERS += \
     shape_creator.h \
     shape_factory.h \
     shape_manager.h \
+    shape_type.h \
     triangle.h \
     triangle_factory.h

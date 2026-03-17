@@ -7,7 +7,7 @@
 #include <format>
 
 
-Application::Application(ShapeManager manager, ShapeCreator creator):
+Application::Application(std::unique_ptr<ShapeManager> manager, std::unique_ptr<ShapeCreator> creator):
     shapeManager(std::move(manager)),
     shapeCreator(std::move(creator))
 {
@@ -16,21 +16,21 @@ Application::Application(ShapeManager manager, ShapeCreator creator):
 }
 
 void Application::initActions() {
-    actions[MenuAction::Exit] = std::bind(&Application::onExit, this); //
-    actions[MenuAction::AddShape] = std::bind(&Application::onAddShape, this);
-    actions[MenuAction::PrintParameters] = std::bind(&Application::onPrintParameters, this);
-    actions[MenuAction::PrintPerimeters] = std::bind(&Application::onPrintPerimeters, this);
-    actions[MenuAction::PrintTotalPerimeter] = std::bind(&Application::onPrintTotalPerimeter, this);
-    actions[MenuAction::SortByPerimeter] = std::bind(&Application::onSortShapes, this);
-    actions[MenuAction::RemoveByIndex] = std::bind(&Application::onRemoveByIndex, this);
-    actions[MenuAction::RemoveByBorder] = std::bind(&Application::onRemoveByBorder, this);
+    actions[MenuAction::Exit] = [this]() { onExit(); };
+    actions[MenuAction::AddShape] = [this]() { onAddShape(); };
+    actions[MenuAction::PrintParameters] = [this]() { onPrintParameters(); };
+    actions[MenuAction::PrintPerimeters] = [this]() { onPrintPerimeters(); };
+    actions[MenuAction::PrintTotalPerimeter] = [this]() { onPrintTotalPerimeter(); };
+    actions[MenuAction::SortByPerimeter] = [this]() { onSortShapes(); };
+    actions[MenuAction::RemoveByIndex] = [this]() { onRemoveByIndex(); };
+    actions[MenuAction::RemoveByBorder] = [this]() { onRemoveByBorder(); };
 }
 
 void Application::initTypes() {
-    menuToShapeType.emplace(1, typeid(Circle));
-    menuToShapeType.emplace(2, typeid(Rectangle));
-    menuToShapeType.emplace(3, typeid(Triangle));
-    menuToShapeType.emplace(4, typeid(Polygon));
+    menuToShapeType.emplace(ShapeType::Circle, typeid(Circle));
+    menuToShapeType.emplace(ShapeType::Rectangle, typeid(Rectangle));
+    menuToShapeType.emplace(ShapeType::Triangle, typeid(Triangle));
+    menuToShapeType.emplace(ShapeType::Polygon, typeid(Polygon));
 }
 
 void Application::run() {
@@ -57,25 +57,28 @@ void Application::onExit() {
 
 void Application::onAddShape() {
     ConsoleIO::printShapeChoice();
-    int typeChoice = ConsoleIO::readInt("Choice: ");
+
+    ShapeType typeChoice = static_cast<ShapeType>(ConsoleIO::readInt("Choice: "));
 
     auto it = menuToShapeType.find(typeChoice);
+
     if (it != menuToShapeType.end()) {
         try {
-            std::unique_ptr<Shape> shape = shapeCreator.createShape(it->second);
+            std::unique_ptr<Shape> shape = shapeCreator->createShape(it->second);
             if (shape) {
-                shapeManager.addShape(std::move(shape));
+                shapeManager->addShape(std::move(shape));
                 ConsoleIO::printMessage("Shape added successfully");
             }
         } catch (const std::exception& e) {
             ConsoleIO::printMessage(std::format("Error: {}", e.what()));
         }
-    } else
+    } else {
         ConsoleIO::printMessage("invalid shape type");
+    }
 }
 
 void Application::onPrintParameters() {
-    std::vector<std::string> list = shapeManager.buildParameterList();
+    std::vector<std::string> list = shapeManager->buildParameterList();
     if (list.empty()) {
         ConsoleIO::printMessage("the collection is empty");
     } else {
@@ -85,7 +88,7 @@ void Application::onPrintParameters() {
 }
 
 void Application::onPrintPerimeters() {
-    std::vector<std::string> list = shapeManager.buildPerimeterList();
+    std::vector<std::string> list = shapeManager->buildPerimeterList();
     if (list.empty()) {
         ConsoleIO::printMessage("the collection is empty");
     } else {
@@ -96,18 +99,18 @@ void Application::onPrintPerimeters() {
 }
 
 void Application::onPrintTotalPerimeter() {
-    double total = shapeManager.calculateTotalPerimeter();
+    double total = shapeManager->calculateTotalPerimeter();
     ConsoleIO::printMessage(std::format("Total perimeter: {:.3f}", total));
 }
 
 void Application::onSortShapes() {
-    shapeManager.sortByPerimeter();
+    shapeManager->sortByPerimeter();
     ConsoleIO::printMessage("Shapes have been sorted by perimeter.");
 }
 
 void Application::onRemoveByIndex() {
     int index = ConsoleIO::readInt("Enter shape number to remove: ");
-    if (shapeManager.removeByIndex(index)) {
+    if (shapeManager->removeByIndex(index)) {
         ConsoleIO::printMessage("shape removed");
     } else {
         ConsoleIO::printMessage("error: incorrect shape number");
@@ -116,6 +119,6 @@ void Application::onRemoveByIndex() {
 
 void Application::onRemoveByBorder() {
     double border = ConsoleIO::readDouble("Enter perimeter border: ");
-    int removedCount = shapeManager.removeByPerimeterGreaterThan(border);
+    int removedCount = shapeManager->removeByPerimeterGreaterThan(border);
     ConsoleIO::printMessage(std::format("removed {} shapes.", removedCount));
 }

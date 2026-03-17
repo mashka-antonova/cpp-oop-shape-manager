@@ -1,39 +1,43 @@
 #include "dependency_provider.h"
-#include "circle.h"
 #include "circle_factory.h"
-#include "rectangle.h"
 #include "rectangle_factory.h"
-#include "triangle.h"
 #include "triangle_factory.h"
-#include "polygon.h"
 #include "polygon_factory.h"
+#include "circle.h"
+#include "triangle.h"
+#include "rectangle.h"
+#include "polygon.h"
+
 
 DependencyProvider::DependencyProvider() {
+    inputHandler = std::make_unique<InputHandler>();
+
     initFactories();
+
+    shapeManager = createShapeManager();
+    shapeCreator = createShapeCreator();
 }
 
 void DependencyProvider::initFactories() {
-    factories[std::type_index(typeid(Circle))] = std::make_unique<CircleFactory>();
-    factories[std::type_index(typeid(Rectangle))] = std::make_unique<RectangleFactory>();
-    factories[std::type_index(typeid(Triangle))] = std::make_unique<TriangleFactory>();
-    factories[std::type_index(typeid(Polygon))] = std::make_unique<PolygonFactory>();
+    factories[std::type_index(typeid(Circle))] = std::make_unique<CircleFactory>(inputHandler.get());
+    factories[std::type_index(typeid(Rectangle))] = std::make_unique<RectangleFactory>(inputHandler.get());
+    factories[std::type_index(typeid(Triangle))] = std::make_unique<TriangleFactory>(inputHandler.get());
+    factories[std::type_index(typeid(Polygon))] = std::make_unique<PolygonFactory>(inputHandler.get());
 }
 
 Application DependencyProvider::createApplication() {
-    ShapeManager manager = createShapeManager();
-    ShapeCreator creator = createShapeCreator();
-    return Application(std::move(manager), std::move(creator));
+    return Application(std::move(shapeManager), std::move(shapeCreator));
 }
 
-ShapeManager DependencyProvider::createShapeManager() {
-    return ShapeManager();
+std::unique_ptr<ShapeManager> DependencyProvider::createShapeManager() {
+    return std::make_unique<ShapeManager>();
 }
 
-ShapeCreator DependencyProvider::createShapeCreator() {
+std::unique_ptr<ShapeCreator> DependencyProvider::createShapeCreator() {
     std::map<std::type_index, ShapeFactory*> ptrMap;
     for (auto& [type, factory] : factories)
         ptrMap[type] = factory.get();
-    return ShapeCreator(std::move(ptrMap));
+    return std::make_unique<ShapeCreator>(std::move(ptrMap));
 }
 
 void DependencyProvider::clean() {
