@@ -1,3 +1,26 @@
+# Geometric Shape Manager
+
+**Коллекция геометрических фигур** · C++ · Qt · OOP Lab 1
+
+Manages a collection of geometric figures through a common polymorphic interface.
+
+Управление коллекцией геометрических фигур через общий полиморфный интерфейс.
+
+## Features / Возможности
+
+- Circles, rectangles, triangles and convex polygons / Круги, прямоугольники, треугольники и выпуклые многоугольники
+- Area and perimeter calculations / Площадь и периметр
+- Inheritance, smart pointers, exceptions / Наследование, умные указатели и исключения
+
+## Getting started / Запуск
+
+Open `OOP_lab1_2.pro` in Qt Creator with a compatible C/C++ compiler and Qt kit, then build and run the project.
+
+Откройте `OOP_lab1_2.pro` в Qt Creator, выберите подходящий комплект Qt и компилятор, соберите и запустите проект.
+
+<details>
+<summary>Original assignment / Исходное задание</summary>
+
 Лабораторная работа №1 "Фигуры"
 
 Темы: Наследование, полиморфизм, исключения,
@@ -100,3 +123,6 @@
 
 
 Добавить в программу поддержку выпуклого многоугольника.
+
+
+</details>
